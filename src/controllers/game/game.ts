@@ -109,6 +109,9 @@ const getGame = async (req: Request, res: Response) => {
     const gameSummary = await useGameSummary({
       gameId: gameId.toString(),
       gameData: JSON.stringify(gameSummaryGameData),
+    }).catch((error) => {
+      console.error(`Game summary failed for game ${gameId}:`, error.message);
+      return null;
     });
 
     const result = {
@@ -118,7 +121,9 @@ const getGame = async (req: Request, res: Response) => {
       },
     };
 
-    localCache.set(`game_${gameId}`, result, 24 * 60 * 60 * 1000);
+    if (gameSummary) {
+      localCache.set(`game_${gameId}`, result, 24 * 60 * 60 * 1000);
+    }
 
     return result;
   } catch (error: any) {

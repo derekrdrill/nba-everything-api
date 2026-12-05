@@ -13,6 +13,9 @@ const useGameSummary = async ({ gameId, gameData }: { gameId: string; gameData: 
     apiKey: process.env.OPENAI_API_KEY,
     model: 'gpt-4o-mini',
     temperature: 0.5,
+    maxRetries: 1,
+    timeout: 20000,
+    modelKwargs: { response_format: { type: 'json_object' } },
   });
 
   const gameSummaryPrompt = `You are a journalist and data analyst who covers the National Basketball Association passionately.
@@ -30,7 +33,12 @@ const useGameSummary = async ({ gameId, gameData }: { gameId: string; gameData: 
   const gameSummaryReturn = JSON.parse(JSON.stringify(await model.invoke(gameSummaryPrompt))).kwargs
     .content;
 
-  const gameSummaryAI = JSON.parse(gameSummaryReturn);
+  const gameSummaryAI = JSON.parse(
+    gameSummaryReturn
+      .trim()
+      .replace(/^```(?:json)?\s*/, '')
+      .replace(/\s*```$/, ''),
+  );
 
   const cacheKey = `game_summary_${JSON.stringify(gameData).slice(0, 100)}`;
   localCache.set(cacheKey, gameSummaryAI, 24 * 60 * 60 * 1000);
