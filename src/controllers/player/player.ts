@@ -6,6 +6,7 @@ import { getPlayerGamesWithData } from '@controllers/player/helpers';
 import { getStatPerGameTotal } from '@controllers/games/helpers';
 import { getPlayerGameStatsByTeamAndSeason } from '@data/services';
 import { NBAGameStatsWithTeamIds, NBAPlayerStat } from '@types';
+import { parseMinutes } from '@utils/parseMinutes';
 
 const ballDontLie = useBallDontLieApi();
 
@@ -125,7 +126,7 @@ const getPlayerStatsByTeamAndSeason = async (
     });
 
     const gameIds = playerGameStats
-      .filter((playerGameStat) => !playerGameStat.game.postseason && Number(playerGameStat.min) > 0)
+      .filter((playerGameStat) => !playerGameStat.game.postseason && parseMinutes(playerGameStat.min) > 0)
       .map((playerGameStat) => playerGameStat.game.id);
 
     const gamesPlayed = Array.from(new Set(gameIds)).length;
@@ -167,7 +168,7 @@ const getPlayerStatsByTeamAndSeason = async (
         (playerGameStat) =>
           playerGameStat.player.id === player.id &&
           !playerGameStat.game.postseason &&
-          Number(playerGameStat.min) > 0,
+          parseMinutes(playerGameStat.min) > 0,
       );
       const gameStats = [playerStats];
       const gamesPlayed = playerStats.length;
