@@ -1,10 +1,11 @@
 import { NBAStats } from '@balldontlie/sdk';
+import { parseMinutes } from '@utils/parseMinutes';
 
 const getGameBoxScore = ({ load, teamData }: { load: 'lite' | 'full'; teamData: NBAStats[] }) => {
   return teamData.map((data) => ({
     ...(load === 'full' ? data : {}),
     player: `${data.player.last_name}, ${data.player.first_name}`,
-    min: Number(data.min),
+    min: Math.round(parseMinutes(data.min) * 10) / 10,
     pts: data.pts,
     reb: data.reb,
     ast: data.ast,

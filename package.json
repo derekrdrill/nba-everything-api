@@ -33,6 +33,7 @@
   "scripts": {
     "build": "tsc && tsc-alias",
     "dev": "nodemon src/server.ts",
-    "start": "ts-node dist/server.js"
+    "start": "ts-node dist/server.js",
+    "sync-recent-stats": "ts-node -r tsconfig-paths/register ./src/scripts/sync-recent-stats.ts"
   }
 }

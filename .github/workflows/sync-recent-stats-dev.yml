@@ -1,0 +1,31 @@
+name: Sync recent player stats (dev)
+
+on:
+  schedule:
+    # Half-hourly across the UTC hours that cover 8:00pm–4:00am Eastern in both EST and EDT.
+    # The script skips any run that starts outside that Eastern window.
+    - cron: '*/30 0-9 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Sync yesterday and today
+        run: yarn sync-recent-stats
+        env:
+          BALL_DONT_LIE_API_KEY: ${{ secrets.BALL_DONT_LIE_API_KEY }}
+          MONGO_URI: ${{ secrets.MONGO_URI_DEV }}
+          FORCE_SYNC: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
