@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
 
 dotenv.config();
 
@@ -85,7 +86,9 @@ const syncRecentStats = async () => {
   console.log(`Upserted ${total} player stat rows for ${startDate} through ${endDate}`);
 };
 
-syncRecentStats().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+syncRecentStats()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => mongoose.disconnect());
