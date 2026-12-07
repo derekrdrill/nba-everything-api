@@ -324,18 +324,6 @@ const getPlayerStatsByTeamAndSeason = async (
         stat: 'fg3a',
       });
 
-      const fgPct = getStatPerGameTotal({
-        gamesPlayed,
-        gameStats,
-        stat: 'fg_pct',
-      });
-
-      const fg3Pct = getStatPerGameTotal({
-        gamesPlayed,
-        gameStats,
-        stat: 'fg3_pct',
-      });
-
       const ftm = getStatPerGameTotal({
         gamesPlayed,
         gameStats,
@@ -350,11 +338,15 @@ const getPlayerStatsByTeamAndSeason = async (
         stat: 'fta',
       });
 
-      const ftPct = getStatPerGameTotal({
-        gamesPlayed,
-        gameStats,
-        stat: 'ft_pct',
-      });
+      const rate = (
+        made: NBAPlayerStat['fgm'],
+        attempts: NBAPlayerStat['fga'],
+      ): NBAPlayerStat['fgPct'] =>
+        made === 'DNP' || attempts === 'DNP' || !attempts ? 'DNP' : made / attempts;
+
+      const fgPct = rate(fgm, fga);
+      const fg3Pct = rate(fg3m, fg3a);
+      const ftPct = rate(ftm, fta);
 
       let effectiveFgPct: number | 'DNP' = 'DNP';
       let trueFgPct: number | 'DNP' = 'DNP';
