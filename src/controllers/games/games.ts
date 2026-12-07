@@ -4,7 +4,7 @@ import { localCache } from '@cache';
 import { ApiResponse, NBAGame } from '@balldontlie/sdk';
 import { getGamesWithData, getStatPerGameTotal } from '@controllers/games/helpers';
 import { RateLimiter } from '@utils/rateLimiter';
-import { getPlayerGameStatsByTeamAndSeason } from '@data/services';
+import { getPlayerGameStatsByTeamAndSeason, getSeasonRanks } from '@data/services';
 
 const ballDontLie = useBallDontLieApi();
 const rateLimiter = new RateLimiter(55); // Set slightly below the 60 requests/minute limit
@@ -90,9 +90,9 @@ const getGamesByTeamAndSeason = async (req: Request, res: Response) => {
       })
       .filter((game): game is NBAGame & { win: boolean } => game !== undefined); // Filter out undefined values
 
-    const totalWins = allGamesWithWins.filter((game) => game?.win).length;
-    const totalLosses = allGamesWithWins.filter((game) => !game?.win).length;
-    const gameIds = mongoDBPlayerStatsGamesOnlyNoDups.map((game) => game.id);
+    const gameIds = mongoDBPlayerStatsGamesOnlyNoDups
+      .filter((game) => game.status === 'Final' && !game.postseason)
+      .map((game) => game.id);
     const gamePlayerStatsByTeam = mongoDBPlayerStats.filter((stat) => stat.team.id === teamId);
 
     const gamePlayerStatsResults = gameIds.map((gameId) =>
@@ -142,16 +142,19 @@ const getGamesByTeamAndSeason = async (req: Request, res: Response) => {
       }
     });
 
-    const gamesPlayed = mongoDBPlayerStatsGamesOnlyNoDups.length;
-
-    const ppg =
-      allGamesFromBallDontLieWithData
-        .filter((game) => game.home_team.id === teamId || game.visitor_team.id === teamId)
-        .map((game) =>
-          game.home_team.id === teamId ? game.home_team_score : game.visitor_team_score,
-        )
-        .reduce((accumulator, currentValue) => accumulator + currentValue, 0) /
-      allGamesFromBallDontLieWithData.length;
+    const finalRegularSeasonGames = gameDataWithWinsAndLogo.filter(
+      (game): game is NonNullable<(typeof gameDataWithWinsAndLogo)[number]> =>
+        !!game && game.status === 'Final' && !game.postseason,
+    );
+    const gamesPlayed = finalRegularSeasonGames.length;
+    const totalWins = finalRegularSeasonGames.filter((game) => game.win).length;
+    const totalLosses = gamesPlayed - totalWins;
+    const ppg = gamesPlayed
+      ? finalRegularSeasonGames.reduce((total, game) => {
+          const score = game.home_team_id === teamId ? game.home_team_score : game.visitor_team_score;
+          return total + score;
+        }, 0) / gamesPlayed
+      : 0;
 
     const rpg = getStatPerGameTotal({
       gamesPlayed,
@@ -177,6 +180,13 @@ const getGamesByTeamAndSeason = async (req: Request, res: Response) => {
       stat: 'blk',
     });
 
+    const ranksKey = `season_ranks_${season}`;
+    let seasonRanks = localCache.get(ranksKey);
+    if (!seasonRanks) {
+      seasonRanks = await getSeasonRanks(season);
+      localCache.set(ranksKey, seasonRanks, 12 * 60 * 60 * 1000);
+    }
+
     const gamesData = {
       gameData: gameDataWithWinsAndLogo,
       ppg,
@@ -186,6 +196,7 @@ const getGamesByTeamAndSeason = async (req: Request, res: Response) => {
       bpg,
       wins: totalWins,
       losses: totalLosses,
+      ranks: seasonRanks.get(teamId) ?? null,
     };
 
     const result = { data: gamesData };

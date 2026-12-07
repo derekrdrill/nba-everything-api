@@ -30,4 +30,24 @@ async function getPlayerGameStatsByTeamAndSeason({
   return playerGameStatsMapped;
 }
 
-export { getPlayerGameStatsByGameId, getPlayerGameStatsByTeamAndSeason };
+async function getPlayerGameStatsByPlayerAndSeason({
+  playerId,
+  season,
+}: {
+  playerId: number;
+  season: number;
+}): Promise<NBAStats[]> {
+  await conn();
+  const playerGameStats = await PlayerGameStats.find({
+    'player.id': playerId,
+    'game.season': season,
+  }).lean();
+
+  return getPlayerGameStatsMapped({ playerGameStats });
+}
+
+export {
+  getPlayerGameStatsByGameId,
+  getPlayerGameStatsByPlayerAndSeason,
+  getPlayerGameStatsByTeamAndSeason,
+};
