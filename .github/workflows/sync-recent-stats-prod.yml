@@ -2,9 +2,9 @@ name: Sync recent player stats (prod)
 
 on:
   schedule:
-    # Half-hourly across the UTC hours that cover 8:00pm–4:00am Eastern in both EST and EDT.
-    # The script skips any run that starts outside that Eastern window.
-    - cron: '*/30 0-9 * * *'
+    # :19 and :49 UTC, across the hours that cover 8:00pm–4:00am Eastern in both EST and EDT.
+    # Off the hour so GitHub is less likely to drop the run. The script skips anything outside that Eastern window.
+    - cron: '19,49 0-9 * * *'
   workflow_dispatch:
 
 jobs:
