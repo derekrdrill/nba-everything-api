@@ -184,7 +184,7 @@ const getGamesByTeamAndSeason = async (req: Request, res: Response) => {
     let seasonRanks = localCache.get(ranksKey);
     if (!seasonRanks) {
       seasonRanks = await getSeasonRanks(season);
-      localCache.set(ranksKey, seasonRanks, 12 * 60 * 60 * 1000);
+      localCache.set(ranksKey, seasonRanks, 15 * 60 * 1000);
     }
 
     const gamesData = {
@@ -201,7 +201,7 @@ const getGamesByTeamAndSeason = async (req: Request, res: Response) => {
 
     const result = { data: gamesData };
 
-    localCache.set(cacheKey, result, 12 * 60 * 60 * 1000);
+    localCache.set(cacheKey, result, 15 * 60 * 1000);
 
     return result;
   } catch (error: any) {

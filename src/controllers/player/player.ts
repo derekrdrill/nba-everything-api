@@ -147,7 +147,7 @@ const getPlayerSeasonStats = async (req: Request, res: Response) => {
       },
     };
 
-    localCache.set(cacheKey, result, 12 * 60 * 60 * 1000);
+    localCache.set(cacheKey, result, 15 * 60 * 1000);
 
     return result;
   } catch (error: any) {
