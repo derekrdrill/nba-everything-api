@@ -1,10 +1,7 @@
 name: Sync recent player stats (dev)
 
+# Manual only. The API's web.1 dyno syncs every 30 minutes overnight.
 on:
-  schedule:
-    # :19 and :49 UTC, across the hours that cover 8:00pm–4:00am Eastern in both EST and EDT.
-    # Off the hour so GitHub is less likely to drop the run. The script skips anything outside that Eastern window.
-    - cron: '19,49 0-9 * * *'
   workflow_dispatch:
 
 jobs:
@@ -28,4 +25,3 @@ jobs:
         env:
           BALL_DONT_LIE_API_KEY: ${{ secrets.BALL_DONT_LIE_API_KEY }}
           MONGO_URI: ${{ secrets.MONGO_URI_DEV }}
-          FORCE_SYNC: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
