@@ -54,6 +54,7 @@ import games from '@routes/games';
 import player from '@routes/player';
 import seasons from '@routes/seasons';
 import teams from '@routes/teams';
+import scheduleRecentStatsSync from './jobs/scheduleRecentStatsSync';
 
 app.use('/game', game);
 app.use('/games', games);
@@ -63,4 +64,5 @@ app.use('/teams', teams);
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  scheduleRecentStatsSync();
 });
